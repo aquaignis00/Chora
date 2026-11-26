@@ -1,12 +1,19 @@
 @file:OptIn(UnstableApi::class)
 
 package com.craftworks.music.ui.playing.tv
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 
 import android.view.KeyEvent
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -63,6 +70,8 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
+import androidx.compose.ui.text.font.FontWeight
+import androidx.tv.material3.IconButton
 import androidx.tv.material3.IconButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.StandardCardContainer
@@ -75,6 +84,7 @@ import com.craftworks.music.R
 import com.craftworks.music.data.model.id
 import com.craftworks.music.data.repository.LyricsState
 import com.craftworks.music.managers.settings.AppearanceSettingsManager
+import com.craftworks.music.managers.settings.PlaybackSettingsManager
 import com.craftworks.music.managers.settings.OLEDProtectionMode
 import com.craftworks.music.player.ChoraMediaLibraryService
 import com.craftworks.music.ui.elements.tv.TvHorizontalSongCard
@@ -97,6 +107,7 @@ fun TvNowPlaying(
     onRefreshLyrics: () -> Unit = {}
 ){
     var controlsVisible by remember { mutableStateOf(false) }
+    var showLyrics by remember { mutableStateOf(true) }
     val lyrics by LyricsState.lyrics.collectAsStateWithLifecycle()
 
     // Auto-hide after 5 seconds of visibility
@@ -105,10 +116,16 @@ fun TvNowPlaying(
     val oledProtectionMode by AppearanceSettingsManager(LocalContext.current).oledProtectionMode.collectAsStateWithLifecycle(
         OLEDProtectionMode.OFF
     )
+    val wifiTranscodingBitrate by PlaybackSettingsManager(LocalContext.current).wifiTranscodingBitrateFlow.collectAsStateWithLifecycle(
+        "No Transcoding"
+    )
+    val transcodingFormat by PlaybackSettingsManager(LocalContext.current).transcodingFormatFlow.collectAsStateWithLifecycle(
+        "opus"
+    )
 
     LaunchedEffect(Unit) {
         interactionFlow
-            .debounce(5000.milliseconds)
+            .debounce(10000.milliseconds)
             .collect { controlsVisible = false }
     }
 
@@ -118,10 +135,16 @@ fun TvNowPlaying(
         label = "Animated text color"
     )
 
-    val bottomPadding by animateIntAsState(
-        targetValue = if (controlsVisible && oledProtectionMode != OLEDProtectionMode.LYRICS_ONLY) dpToPx(64) else 0,
-        animationSpec = tween(600, 0, FastOutSlowInEasing),
-        label = "Move content up with controls visible"
+    val bottomPadding by animateDpAsState(
+        targetValue = if (controlsVisible && oledProtectionMode != OLEDProtectionMode.LYRICS_ONLY) 116.dp else 0.dp,
+        animationSpec = tween(400, 0, FastOutSlowInEasing),
+        label = "Reserve space for controls"
+    )
+
+    val coverSize by animateDpAsState(
+        targetValue = if (controlsVisible) 210.dp else 300.dp,
+        animationSpec = tween(400, 0, FastOutSlowInEasing),
+        label = "Animated cover size"
     )
 
     Box(
@@ -174,7 +197,7 @@ fun TvNowPlaying(
 
         Row (
             Modifier
-                .offset { IntOffset(0, -bottomPadding) }
+                .padding(bottom = bottomPadding)
                 .fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
@@ -191,7 +214,7 @@ fun TvNowPlaying(
                         imageCard = {
                             Box(
                                 Modifier
-                                    .height(320.dp)
+                                    .height(coverSize)
                                     .fillMaxWidth(),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -235,13 +258,57 @@ fun TvNowPlaying(
                             }
                         },
                         description = {
-                            Text(
-                                text = metadata?.artist.toString(),
-                                color = iconTextColor,
-                                maxLines = 1,
-                                modifier = Modifier
-                                    .marqueeHorizontalFadingEdges(marqueeProvider = { Modifier.basicMarquee() })
-                            )
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = metadata?.artist.toString(),
+                                    color = iconTextColor,
+                                    maxLines = 1,
+                                    modifier = Modifier
+                                        .marqueeHorizontalFadingEdges(marqueeProvider = { Modifier.basicMarquee() })
+                                )
+                                val isTranscoding = wifiTranscodingBitrate != "No Transcoding" && wifiTranscodingBitrate.isNotBlank()
+                                val format = if (isTranscoding) transcodingFormat.uppercase() else metadata?.extras?.getString("format")?.uppercase()
+                                val sampleRate = if (isTranscoding) 0 else (metadata?.extras?.getInt("sampleRate") ?: 0)
+                                val bitrate = if (isTranscoding) (wifiTranscodingBitrate.toLongOrNull() ?: 0L) else (metadata?.extras?.getLong("bitrate") ?: 0L)
+                                if (!format.isNullOrBlank() || sampleRate > 0 || bitrate > 0L) {
+                                    val qualityText = buildString {
+                                        if (!format.isNullOrBlank()) append(format)
+                                        if (sampleRate > 0) {
+                                            if (isNotEmpty()) append(" • ")
+                                            val khz = if (sampleRate % 1000 == 0) {
+                                                "${sampleRate / 1000} kHz"
+                                            } else {
+                                                String.format(java.util.Locale.US, "%.1f kHz", sampleRate / 1000.0)
+                                            }
+                                            append(khz)
+                                        }
+                                        if (bitrate > 0L) {
+                                            if (isNotEmpty()) append(" • ")
+                                            append("$bitrate kbps")
+                                        }
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .padding(top = 6.dp)
+                                            .background(
+                                                color = iconTextColor.copy(alpha = 0.14f),
+                                                shape = RoundedCornerShape(50)
+                                            )
+                                            .padding(horizontal = 10.dp, vertical = 3.dp)
+                                    ) {
+                                        Text(
+                                            text = qualityText,
+                                            color = iconTextColor.copy(alpha = 0.85f),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
                         }
                     )
                 }
@@ -262,7 +329,7 @@ fun TvNowPlaying(
             }
 
             AnimatedVisibility(
-                visible = metadata?.mediaType != MediaMetadata.MEDIA_TYPE_RADIO_STATION && lyrics != null && oledProtectionMode != OLEDProtectionMode.MINIMAL,
+                visible = showLyrics && metadata?.mediaType != MediaMetadata.MEDIA_TYPE_RADIO_STATION && lyrics != null && oledProtectionMode != OLEDProtectionMode.MINIMAL,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight(
@@ -315,15 +382,15 @@ fun TvNowPlaying(
         ) {
             Column(
                 modifier = Modifier
-                    .widthIn(max = 480.dp)
                     .fillMaxWidth()
                     .wrapContentHeight()
                     .focusGroup(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Row(
+                Box(
                     modifier = Modifier
+                        .widthIn(max = 620.dp)
                         .fillMaxWidth()
                         .focusGroup()
                         .onKeyEvent { keyEvent ->
@@ -337,61 +404,142 @@ fun TvNowPlaying(
                                 }
                             }
                             false
-                        },
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
+                        }
                 ) {
-                    ChoraMediaLibraryService.getInstance()?.player?.let {
-                        ShuffleButton(
-                            it,
-                            Modifier
+                    Row(
+                        modifier = Modifier
+                            .widthIn(max = 480.dp)
+                            .fillMaxWidth()
+                            .align(Alignment.Center),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ChoraMediaLibraryService.getInstance()?.player?.let {
+                            ShuffleButton(
+                                it,
+                                Modifier
+                                    .size(IconButtonDefaults.SmallButtonSize)
+                                    .focusProperties {
+                                        up = FocusRequester.Cancel
+                                    }
+                            )
+
+                            PreviousSongButton(
+                                it,
+                                Modifier
+                                    .size(IconButtonDefaults.MediumButtonSize)
+                                    .focusProperties {
+                                        up = FocusRequester.Cancel
+                                    }
+                            )
+
+                            PlayPauseButton(
+                                it,
+                                Modifier
+                                    .size(IconButtonDefaults.LargeButtonSize)
+                                    .requestFocusOnFirstGainingVisibility()
+                                    .focusProperties {
+                                        up = FocusRequester.Cancel
+                                    }
+                            )
+
+                            NextSongButton(
+                                it,
+                                Modifier
+                                    .size(IconButtonDefaults.MediumButtonSize)
+                                    .focusProperties {
+                                        up = FocusRequester.Cancel
+                                    }
+                            )
+
+                            RepeatButton(
+                                it,
+                                Modifier
+                                    .size(IconButtonDefaults.SmallButtonSize)
+                                    .focusProperties {
+                                        up = FocusRequester.Cancel
+                                    }
+                            )
+                        }
+                    }
+
+                    val hasLyrics = metadata?.mediaType != MediaMetadata.MEDIA_TYPE_RADIO_STATION && lyrics != null
+                    Column(
+                        modifier = Modifier.align(Alignment.CenterEnd),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        IconButton(
+                            onClick = { if (hasLyrics) showLyrics = !showLyrics },
+                            enabled = hasLyrics,
+                            modifier = Modifier
                                 .size(IconButtonDefaults.SmallButtonSize)
                                 .focusProperties {
                                     up = FocusRequester.Cancel
                                 }
-                        )
-
-                        PreviousSongButton(
-                            it,
-                            Modifier
-                                .size(IconButtonDefaults.MediumButtonSize)
-                                .focusProperties {
-                                    up = FocusRequester.Cancel
+                        ) {
+                            Canvas(
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .graphicsLayer {
+                                        alpha = when {
+                                            !hasLyrics -> 0.25f
+                                            showLyrics -> 1f
+                                            else -> 0.45f
+                                        }
+                                    }
+                            ) {
+                                val stroke = 1.8.dp.toPx()
+                                val w = size.width
+                                val h = size.height
+                                // Marco redondeado estilo tarjeta de letras
+                                drawRoundRect(
+                                    color = iconTextColor,
+                                    topLeft = Offset(stroke / 2f, stroke / 2f),
+                                    size = Size(w - stroke, h - stroke),
+                                    cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+                                    style = Stroke(width = stroke)
+                                )
+                                // 3 líneas de texto internas
+                                drawLine(
+                                    color = iconTextColor,
+                                    start = Offset(w * 0.25f, h * 0.34f),
+                                    end = Offset(w * 0.75f, h * 0.34f),
+                                    strokeWidth = stroke,
+                                    cap = StrokeCap.Round
+                                )
+                                drawLine(
+                                    color = iconTextColor,
+                                    start = Offset(w * 0.25f, h * 0.52f),
+                                    end = Offset(w * 0.75f, h * 0.52f),
+                                    strokeWidth = stroke,
+                                    cap = StrokeCap.Round
+                                )
+                                drawLine(
+                                    color = iconTextColor,
+                                    start = Offset(w * 0.25f, h * 0.70f),
+                                    end = Offset(w * 0.55f, h * 0.70f),
+                                    strokeWidth = stroke,
+                                    cap = StrokeCap.Round
+                                )
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .size(4.dp)
+                                .graphicsLayer {
+                                    alpha = if (hasLyrics && showLyrics) 1f else 0f
                                 }
-                        )
-
-                        PlayPauseButton(
-                            it,
-                            Modifier
-                                .size(IconButtonDefaults.LargeButtonSize)
-                                .requestFocusOnFirstGainingVisibility()
-                                .focusProperties {
-                                    up = FocusRequester.Cancel
-                                }
-                        )
-
-                        NextSongButton(
-                            it,
-                            Modifier
-                                .size(IconButtonDefaults.MediumButtonSize)
-                                .focusProperties {
-                                    up = FocusRequester.Cancel
-                                }
-                        )
-
-                        RepeatButton(
-                            it,
-                            Modifier
-                                .size(IconButtonDefaults.SmallButtonSize)
-                                .focusProperties {
-                                    up = FocusRequester.Cancel
-                                }
+                                .background(iconTextColor, RoundedCornerShape(50))
                         )
                     }
                 }
 
-                if (metadata?.mediaType != MediaMetadata.MEDIA_TYPE_RADIO_STATION)
-                    PlaybackProgressSlider(iconTextColor, mediaController)
+                if (metadata?.mediaType != MediaMetadata.MEDIA_TYPE_RADIO_STATION) {
+                    Box(modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
+                        PlaybackProgressSlider(iconTextColor, mediaController)
+                    }
+                }
             }
         }
     }

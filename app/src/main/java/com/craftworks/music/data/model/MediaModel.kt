@@ -351,6 +351,7 @@ abstract class MediaModel
                             putString("imageId", this@Song.imageId)
                             putString("format", this@Song.format)
                             putLong("bitrate", this@Song.bitRate?.toLong() ?: 0)
+                            putInt("sampleRate", this@Song.sampleRate ?: 0)
                             if (this@Song.isrc != null) putString("isrc", this@Song.isrc.joinToString(","))
                             putParcelableArrayList("artists", ArrayList(this@Song.artists))
                             putBoolean("userFavorite", this@Song.userFavorite ?: false)

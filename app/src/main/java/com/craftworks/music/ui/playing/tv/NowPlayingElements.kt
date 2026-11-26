@@ -1,6 +1,16 @@
 @file:androidx.annotation.OptIn(UnstableApi::class)
 
 package com.craftworks.music.ui.playing.tv
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import kotlin.math.PI
+import kotlin.math.sin
 
 import android.util.Log
 import androidx.compose.animation.core.Spring
@@ -148,10 +158,90 @@ fun PlaybackProgressSlider(
         }
     }
 
+    val waveAmplitude by animateFloatAsState(
+        targetValue = if (isPlaying) 1f else 0f,
+        animationSpec = tween(durationMillis = 350),
+        label = "Wave Amplitude"
+    )
+    var wavePhase by remember { mutableFloatStateOf(0f) }
+    val wavePath = remember { Path() }
+    LaunchedEffect(isPlaying) {
+        if (isPlaying) {
+            var lastTime = withFrameMillis { it }
+            while (isActive) {
+                val now = withFrameMillis { it }
+                val dt = (now - lastTime) / 1000f
+                lastTime = now
+                wavePhase = (wavePhase + dt * 5f) % (2.0 * PI).toFloat()
+            }
+        }
+    }
+
     Column(
         Modifier.focusable(false)
     ) {
-        Slider(
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(20.dp)
+            ) {
+                val fraction = if ((currentDuration ?: 0L) > 0L) {
+                    (animatedValue / currentDuration!!.toFloat()).coerceIn(0f, 1f)
+                } else 0f
+                val centerY = size.height / 2f
+                val strokePx = 4.dp.toPx()
+                val gapPx = 10.dp.toPx()
+                val activeEndX = (size.width * fraction - gapPx).coerceAtLeast(0f)
+                val inactiveStartX = (size.width * fraction + gapPx).coerceAtMost(size.width)
+
+                if (inactiveStartX < size.width) {
+                    drawLine(
+                        color = color.copy(alpha = 0.25f),
+                        start = Offset(inactiveStartX, centerY),
+                        end = Offset(size.width, centerY),
+                        strokeWidth = strokePx,
+                        cap = StrokeCap.Round
+                    )
+                }
+
+                if (activeEndX > 0f) {
+                    if (waveAmplitude <= 0.01f) {
+                        drawLine(
+                            color = color,
+                            start = Offset(0f, centerY),
+                            end = Offset(activeEndX, centerY),
+                            strokeWidth = strokePx,
+                            cap = StrokeCap.Round
+                        )
+                    } else {
+                        val wavelengthPx = 28.dp.toPx()
+                        val maxAmpPx = 3.5.dp.toPx() * waveAmplitude
+                        val stepPx = 3.dp.toPx()
+                        wavePath.rewind()
+                        var x = 0f
+                        while (x <= activeEndX) {
+                            val angle = (x / wavelengthPx) * (2.0 * PI) - wavePhase
+                            val y = centerY + (sin(angle) * maxAmpPx).toFloat()
+                            if (x == 0f) wavePath.moveTo(x, y) else wavePath.lineTo(x, y)
+                            x += stepPx
+                        }
+                        val endAngle = (activeEndX / wavelengthPx) * (2.0 * PI) - wavePhase
+                        wavePath.lineTo(activeEndX, centerY + (sin(endAngle) * maxAmpPx).toFloat())
+
+                        drawPath(
+                            path = wavePath,
+                            color = color,
+                            style = Stroke(width = strokePx, cap = StrokeCap.Round)
+                        )
+                    }
+                }
+            }
+
+            Slider(
             enabled = metadata?.mediaType != MediaMetadata.MEDIA_TYPE_RADIO_STATION,
             modifier = Modifier
                 .fillMaxWidth()
@@ -186,12 +276,13 @@ fun PlaybackProgressSlider(
             },
             valueRange = 0f..(currentDuration?.toFloat() ?: 0f),
             colors = SliderDefaults.colors(
-                activeTrackColor = color,
-                inactiveTrackColor = color.copy(alpha = 0.25f),
+                activeTrackColor = Color.Transparent,
+                inactiveTrackColor = Color.Transparent,
                 thumbColor = color
             ),
             interactionSource = interactionSource,
         )
+        }
 
         // Time thingies
         Box(
