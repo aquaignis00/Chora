@@ -140,8 +140,8 @@ fun TvPlaylistDetails(
                         .diskCacheKey(selectedPlaylistId)
                         .placeholderMemoryCacheKey(selectedPlaylistId)
                         .memoryCacheKey(selectedPlaylistId)
-                        .diskCachePolicy(CachePolicy.DISABLED)
-                        .memoryCachePolicy(CachePolicy.DISABLED)
+                        .diskCachePolicy(CachePolicy.ENABLED)
+                        .memoryCachePolicy(CachePolicy.ENABLED)
                         .crossfade(true)
                         .build(),
                     fallback = painterResource(R.drawable.placeholder),

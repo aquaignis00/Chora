@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="action_done">Listo</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_remove">Eliminar</string>
+    <string name="action_reset">Restablecer</string>
+    <string name="action_search">Buscar</string>
+    <string name="action_play">Reproducir</string>
+    <string name="action_shuffle">Aleatorio</string>
+    <string name="action_add">Agregar</string>
+    <string name="action_add_to_queue">Agregar a la cola</string>
+    <string name="action_play_next">Reproducir a continuación</string>
+    <string name="action_add_to_playlist">Agregar a playlist</string>
+    <string name="action_add_to_favorites">Agregar a favoritos</string>
+    <string name="action_remove_from_favorites">Quitar de favoritos</string>
+    <string name="action_set_rating">Calificar</string>
+    <string name="action_next">Siguiente</string>
+    <string name="action_skip_for_now">Omitir por ahora</string>
+    <string name="action_download">Descargar</string>
+    <string name="action_more">Más</string>
+    <string name="action_add_radio">Agregar radio</string>
+    <string name="action_create_playlist">Crear playlist</string>
+    <string name="action_remove_from_playlist">Quitar de la playlist</string>
+    <string name="button_toggle_favorites">Alternar favoritos</string>
+    <string name="button_toggle_sort_order">Cambiar orden</string>
+</resources>

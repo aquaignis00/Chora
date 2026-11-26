@@ -336,7 +336,7 @@ private fun CarouselItem(
                     1024
                 ))
                 .diskCacheKey(album.mediaMetadata.id ?: album.mediaId)
-                .diskCachePolicy(CachePolicy.DISABLED)
+                .diskCachePolicy(CachePolicy.ENABLED)
                 .crossfade(true)
                 .build(),
             fallback = painterResource(R.drawable.placeholder),

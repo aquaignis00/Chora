@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_no_provider_splash">Aún no has agregado un proveedor de música. ¡Agrega uno ahora para empezar a escuchar!</string>
+    <string name="onboarding_all_done">¡Todo listo! Ya puedes empezar a escuchar música.</string>
+    <string name="onboarding_lets_go">¡Vamos!</string>
+    <string name="radio_add_internet_radio">Agregar radio por internet</string>
+    <string name="radio_modify_internet_radio">Modificar %s</string>
+    <string name="label_radio_name">Nombre de la radio</string>
+    <string name="label_radio_url">URL de la radio</string>
+    <string name="label_radio_homepage">URL de la página web</string>
+    <string name="button_new_playlist">Nueva playlist</string>
+    <string name="playlist_delete_playlist">Eliminar playlist</string>
+    <string name="delete_playlist_are_you_sure">¿Seguro que quieres eliminar esta playlist?</string>
+    <string name="add_to_playlist_title">Agregar &lt;i&gt;%s&lt;/i&gt; a playlist</string>
+    <string name="add_to_playlist_songs">%s canciones</string>
+    <string name="new_playlist_playlist_name">Nombre de la playlist</string>
+    <string name="button_sort_by">Ordenar por</string>
+    <string name="sort_by_album">Álbum</string>
+    <string name="sort_by_album_artist">Artista del álbum</string>
+    <string name="sort_by_album_count">Número de álbumes</string>
+    <string name="sort_by_artist">Artista</string>
+    <string name="sort_by_bpm">BPM</string>
+    <string name="sort_by_channels">Canales</string>
+    <string name="sort_by_comment">Comentario</string>
+    <string name="sort_by_duration">Duración</string>
+    <string name="sort_by_explicit_status">Explícito</string>
+    <string name="sort_by_favorite">Favorito</string>
+    <string name="sort_by_genre">Género</string>
+    <string name="sort_by_id">ID</string>
+    <string name="sort_by_name">Nombre</string>
+    <string name="sort_by_play_count">Reproducciones</string>
+    <string name="sort_by_random">Aleatorio</string>
+    <string name="sort_by_rating">Calificación</string>
+    <string name="sort_by_recently_added">Agregado recientemente</string>
+    <string name="sort_by_recently_played">Reproducido recientemente</string>
+    <string name="sort_by_release_date">Fecha de lanzamiento</string>
+    <string name="sort_by_song_count">Número de canciones</string>
+    <string name="sort_by_year">Año</string>
+    <string name="notification_download_name">Notificaciones de descarga</string>
+    <string name="notification_download_desc">Notificaciones sobre el estado de las descargas</string>
+    <string name="now_playing_set_sleep_timer">Temporizador de apagado</string>
+</resources>

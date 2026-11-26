@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="appearance_username">Nombre</string>
+    <string name="appearance_theme">Tema</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_system">Sistema</string>
+    <string name="appearance_background_style">Estilo de fondo</string>
+    <string name="background_style_plain">Plano</string>
+    <string name="background_style_blur">Desenfocado</string>
+    <string name="background_style_anim">Animado</string>
+    <string name="appearance_screen_standby">Evitar que se apague la pantalla</string>
+    <string name="appearance_oled_mode">Protección OLED</string>
+    <string name="appearance_oled_protection_mode">Modo de protección OLED</string>
+    <string name="oled_protection_mode_off">Desactivado</string>
+    <string name="oled_protection_mode_lyrics_only">Solo letras</string>
+    <string name="oled_protection_mode_minimal">Minimalista</string>
+    <string name="appearance_navbar_items">Elementos de la barra de navegación</string>
+    <string name="appearance_home_items">Elementos de la pantalla de inicio</string>
+    <string name="appearance_now_playing_title_alignment">Alineación del título</string>
+    <string name="appearance_now_playing_lyrics_alignment">Alineación de las letras</string>
+    <string name="alignment_setting_left">Izquierda</string>
+    <string name="alignment_setting_center">Centro</string>
+    <string name="alignment_setting_right">Derecha</string>
+    <string name="appearance_now_playing_lyrics_blur">Efecto de desenfoque en letras</string>
+    <string name="appearance_lyrics_auto_scroll">Desplazamiento automático de letras</string>
+    <string name="appearance_lyrics_recenter">Recentrar tras desplazarse</string>
+    <string name="appearance_lyrics_word_bounce">Animación de rebote en letras</string>
+    <string name="appearance_lyrics_animation_speed">Velocidad de animación de letras</string>
+    <string name="appearance_more_info">Mostrar más información</string>
+    <string name="appearance_provider_logo">Mostrar logo del proveedor</string>
+    <string name="appearance_refresh_animation">Mostrar animación de actualización</string>
+    <string name="appearance_track_numbers_in_album_view">Mostrar número de pista en álbumes</string>
+    <string name="appearance_album_details_action_buttons">Botones en detalles del álbum</string>
+    <string name="appearance_artist_details_action_buttons">Botones en detalles del artista</string>
+    <string name="appearance_playlist_details_action_buttons">Botones en detalles de la playlist</string>
+    <string name="appearance_action_buttons_editor_title">Editar botones</string>
+    <string name="settings_media_providers">Proveedores de música</string>
+    <string name="media_providers_media_source">Fuente de música</string>
+    <string name="add_media_provider_local_directory">Directorio</string>
+    <string name="add_media_provider_server_url">URL del servidor</string>
+    <string name="add_media_provider_server_username">Usuario</string>
+    <string name="add_media_provider_server_password">Contraseña</string>
+    <string name="add_media_provider_server_allow_self_signed_certs">Permitir certificados autofirmados</string>
+    <string name="add_media_provider_login">Iniciar sesión</string>
+    <string name="settings_lyrics_providers">Proveedores de letras</string>
+    <string name="media_providers_lrclib_url">URL de LRCLIB</string>
+    <string name="settings_playback">Reproducción</string>
+    <string name="playback_max_bitrate">Bitrate máximo</string>
+    <string name="playback_max_bitrate_wifi">Bitrate máximo (Wi-Fi)</string>
+    <string name="playback_max_bitrate_mobile_data">Bitrate máximo (Datos móviles)</string>
+    <string name="playback_transcoding_format">Formato de transcodificación</string>
+    <string name="playback_no_transcoding">Sin transcodificación</string>
+    <string name="playback_audio_offloading">Descarga de audio por hardware (Offload)</string>
+    <string name="playback_min_scrobble_percentage">Porcentaje mínimo para scrobble</string>
+    <string name="settings_misc">Varios</string>
+    <string name="misc_download_template">Plantilla de descarga</string>
+    <string name="misc_download_template_description">
+            {title} - Título de la canción\n
+            {album} - Título del álbum\n
+            {artist} - Artista de la canción\n
+            {album_artist} - Artista del álbum\n
+            {ext} - Extensión\n
+            {track} - Número de pista\n
+            {disc} - Número de disco
+        </string>
+    <string name="misc_playlist_download_template">Plantilla de descarga de playlists</string>
+    <string name="misc_playlist_download_template_description">
+            {title} - Título de la canción\n
+            {album} - Título del álbum\n
+            {artist} - Artista de la canción\n
+            {album_artist} - Artista del álbum\n
+            {ext} - Extensión\n
+            {track} - Número de pista\n
+            {disc} - Número de disco\n
+            {playlist} - Título de la playlist\n
+            {playlist_index} - Índice en la playlist
+        </string>
+</resources>

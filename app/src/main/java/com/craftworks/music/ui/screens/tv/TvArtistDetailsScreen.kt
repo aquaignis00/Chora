@@ -140,8 +140,8 @@ fun TvArtistDetailsScreen(
                             .diskCacheKey(selectedArtistId)
                             .placeholderMemoryCacheKey(selectedArtistId)
                             .memoryCacheKey(selectedArtistId)
-                            .diskCachePolicy(CachePolicy.DISABLED)
-                            .memoryCachePolicy(CachePolicy.DISABLED)
+                            .diskCachePolicy(CachePolicy.ENABLED)
+                            .memoryCachePolicy(CachePolicy.ENABLED)
                             .crossfade(true)
                             .build(),
                         fallback = painterResource(R.drawable.rounded_artist_24),

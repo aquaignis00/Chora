@@ -49,7 +49,7 @@ fun ArtistCard(artist: MediaModel.Artist, onClick: () -> Unit) {
     ) {
         SubcomposeAsyncImage (
             model = ImageRequest.Builder(LocalContext.current)
-                .data(artist.imageUrl ?: artist.imageId?.let {artist.getProvider()?.getImageUrl(it, LibraryType.ALBUM_ARTIST, 300)})
+                .data(artist.imageUrl ?: artist.imageId?.let {artist.getProvider()?.getImageUrl(it, LibraryType.ALBUM_ARTIST, 800)})
                 .crossfade(true)
                 .diskCacheKey(artist.id)
                 .memoryCacheKey(artist.id)

@@ -199,8 +199,8 @@ fun TvNowPlaying(
                                     model = ImageRequest.Builder(LocalContext.current)
                                         .data(metadata?.artworkUri)
                                         .placeholderMemoryCacheKey(metadata?.id)
-                                        .diskCachePolicy(CachePolicy.DISABLED)
-                                        .memoryCachePolicy(CachePolicy.DISABLED)
+                                        .diskCachePolicy(CachePolicy.ENABLED)
+                                        .memoryCachePolicy(CachePolicy.ENABLED)
                                         .crossfade(true)
                                         .build(),
                                     contentDescription = "Album Cover Art",

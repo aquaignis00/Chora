@@ -164,8 +164,8 @@ fun TvAlbumDetails(
                         )
                         .memoryCacheKey(selectedAlbumId)
                         .placeholderMemoryCacheKey(selectedAlbumId)
-                        .diskCachePolicy(CachePolicy.DISABLED)
-                        .memoryCachePolicy(CachePolicy.DISABLED)
+                        .diskCachePolicy(CachePolicy.ENABLED)
+                        .memoryCachePolicy(CachePolicy.ENABLED)
                         .crossfade(true)
                         .build(),
                     fallback = painterResource(R.drawable.placeholder),

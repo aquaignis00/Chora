@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_songs">Canciones</string>
+    <string name="nav_albums">Álbumes</string>
+    <string name="nav_artists">Artistas</string>
+    <string name="nav_radios">Radios</string>
+    <string name="nav_playlists">Playlists</string>
+    <string name="nav_playing">Reproduciendo</string>
+    <string name="nav_search">Buscar</string>
+    <string name="source_local_folder">Carpeta local</string>
+    <string name="label_separator">Separador</string>
+</resources>
